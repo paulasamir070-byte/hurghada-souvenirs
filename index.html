@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#251715">
+    <meta name="referrer" content="no-referrer">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; form-action 'none'; upgrade-insecure-requests"
+    >
+    <meta
+      name="description"
+      content="Shop Egyptian-inspired souvenirs from Hurghada. Ask Paula Attalla about availability, current prices and cash payment arrangements."
+    >
+    <title>Red Sea Keepsakes by Paula Attalla | Hurghada</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="excursions.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="top-note">
+      <span class="top-note__dot" aria-hidden="true"></span>
+      Egyptian keepsakes · Personal confirmation · Cash payment by arrangement
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="#" aria-label="Red Sea Keepsakes by Paula Attalla home">
+        <img class="brand__logo" src="assets/paula-attalla-logo.png" alt="Paula Attalla logo">
+        <span class="brand__words"><strong>Red Sea Keepsakes</strong><small>by Paula Attalla</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="#discover" data-show-category="souvenir">Souvenirs</a>
+        <a href="#discover" data-show-category="excursion">Day trips</a>
+        <a href="#our-promise">How to order</a>
+      </nav>
+      <a class="header-cta" href="#inquiry" data-contact-whatsapp target="_blank" rel="noopener noreferrer">WhatsApp Paula <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__copy">
+          <p class="eyebrow"><span></span> Paula Attalla · Hurghada, Egypt</p>
+          <h1 id="hero-title">A little piece<br>of <em>Egypt.</em></h1>
+          <p class="hero__intro">
+            Souvenirs for your holiday, your home, or someone you love.
+            Browse keepsakes and gift ideas, then ask Paula to confirm what is available.
+          </p>
+          <div class="hero__actions">
+            <a class="button button--dark" href="#discover" data-show-category="souvenir">Shop souvenirs <span aria-hidden="true">↓</span></a>
+            <a class="button button--light" href="#discover" data-show-category="excursion">See a day-trip idea <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="hero__meta">
+            <span>Ask about availability</span><span aria-hidden="true">·</span><span>Pay in cash by arrangement</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="discover section-wrap" id="discover" aria-labelledby="discover-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">The souvenir collection</p>
+            <h2 id="discover-title">Bring home<br><em>a little Egypt.</em></h2>
+          </div>
+          <p class="section-heading__aside" id="catalog-intro">Papyrus, linen bags, keychains and pharaonic drinkware.<br>Ask Paula about designs, sizes, stock and current prices.</p>
+        </div>
+
+        <div class="catalog-controls">
+          <div class="filter-list" role="group" aria-label="Choose what to browse">
+            <button class="filter-button is-active" type="button" data-filter="souvenir" aria-pressed="true">Souvenirs <span>6 collections</span></button>
+            <button class="filter-button" type="button" data-filter="excursion" aria-pressed="false">One featured trip</button>
+          </div>
+          <label class="search-box">
+            <span class="sr-only">Search listings</span>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" stroke-width="1.5"/><path d="m13.2 13.2 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input id="catalog-search" type="search" placeholder="Search souvenirs or trip ideas..." autocomplete="off">
+          </label>
+        </div>
+
+        <p id="catalog-status" class="sr-only" aria-live="polite"></p>
+        <div class="product-grid" id="product-grid"></div>
+        <details class="excursion-suggestions" id="excursion-suggestions" hidden>
+          <summary>More trip suggestions from Paula's list</summary>
+          <p>These are secondary ideas, not a ranked list. Ask Paula to confirm the exact itinerary, current price, availability and operator details.</p>
+          <div class="excursion-suggestions__list" id="excursion-suggestions-list"></div>
+        </details>
+        <section class="stock-ideas" id="stock-ideas" aria-labelledby="stock-ideas-title">
+          <div class="stock-ideas__heading">
+            <p class="eyebrow">Product photos coming soon</p>
+            <h3 id="stock-ideas-title">Ask Paula for the right size and price.</h3>
+            <p>The photos you shared helped identify the product types; they are not shown here. Confirm the design, fabric, dimensions, availability and final price before ordering.</p>
+          </div>
+        </section>
+        <p class="sample-disclaimer" id="excursion-disclaimer" hidden>Trip prices are not shown. Ask Paula to confirm current price, availability, pickup, inclusions, schedule and operator details. Any trip images are illustrative stock photos, not photos of a specific operator or outing.</p>
+        <aside class="transfer-note">
+          <strong>Cash payment, arranged directly</strong>
+          <span>No online checkout. Confirm the final price and collection or delivery arrangement with Paula before placing an order.</span>
+        </aside>
+      </section>
+
+      <section class="promise" id="our-promise" aria-labelledby="promise-title">
+        <div class="promise__intro">
+          <p class="eyebrow eyebrow--light">A simple way to shop</p>
+          <h2 id="promise-title">Choose a keepsake.<br><em>We’ll confirm the rest.</em></h2>
+          <p>Send Paula an inquiry about a souvenir. She’ll confirm availability, the final price and the cash collection or delivery arrangement before you decide.</p>
+        </div>
+        <div class="promise-steps">
+          <article class="promise-step">
+            <span class="promise-step__number">01</span>
+            <div><h3>Choose an item</h3><p>Browse souvenir ideas and tell Paula what you have in mind.</p></div>
+          </article>
+          <article class="promise-step">
+            <span class="promise-step__number">02</span>
+            <div><h3>Check the details</h3><p>Paula confirms stock, material, current price and how you can receive it.</p></div>
+          </article>
+          <article class="promise-step">
+            <span class="promise-step__number">03</span>
+            <div><h3>Confirm & pay in cash</h3><p>Agree the arrangement directly. There is no online payment, and an inquiry is not an order confirmation.</p></div>
+          </article>
+        </div>
+        <span class="promise__watermark" aria-hidden="true">𓂀 𓋹 𓇳 𓆣</span>
+      </section>
+
+      <section class="inquiry section-wrap" id="inquiry" aria-labelledby="inquiry-title">
+        <div class="inquiry__copy">
+          <p class="eyebrow">Personal help from Paula</p>
+          <h2 id="inquiry-title">Ask about<br><em>your favourite.</em></h2>
+          <p>Choose an item and share a few details. We’ll prepare an inquiry you can review and send by WhatsApp or email.</p>
+          <div class="cash-card">
+            <span class="cash-card__icon" aria-hidden="true">✳</span>
+            <div>
+              <strong>Cash payment by arrangement</strong>
+              <p>No online payments. Your inquiry is not a confirmed order.</p>
+              <div class="contact-links">
+                <a href="#inquiry" data-contact-whatsapp data-whatsapp-display target="_blank" rel="noopener noreferrer">WhatsApp Paula</a>
+                <a href="#inquiry" data-contact-email data-email-display>Paula's email</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <form class="inquiry-form" id="inquiry-form">
+          <div class="form-row">
+            <label class="field field--wide">
+              <span>What are you interested in? <i>*</i></span>
+              <select id="inquiry-item" name="item" required>
+                <option value="">Choose a listing</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field">
+              <span>Your name <i>*</i></span>
+              <input name="name" type="text" placeholder="How should we address you?" autocomplete="name" required>
+            </label>
+            <label class="field">
+              <span>Your preferred contact <i>*</i></span>
+              <input name="contact" type="text" placeholder="Email or phone number" autocomplete="email" required>
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="field">
+              <span id="quantity-label">Quantity</span>
+              <input name="quantity" type="number" min="1" max="99" value="1" inputmode="numeric">
+            </label>
+            <label class="field" id="date-field" hidden>
+              <span>Preferred date <small>(for excursions)</small></span>
+              <input name="date" type="date">
+            </label>
+          </div>
+          <label class="field field--wide">
+            <span>A note for us <small>(optional)</small></span>
+            <textarea name="note" rows="3" placeholder="Any questions or details to share?"></textarea>
+          </label>
+          <button class="button button--dark form-submit" type="submit">Prepare my inquiry <span aria-hidden="true">↗</span></button>
+          <p class="form-footnote">Preparing an inquiry does not send it or reserve a place. Choose WhatsApp or email after reviewing the draft.</p>
+          <p class="privacy-note">This site does not store or send your inquiry. If you choose WhatsApp or email, the details are passed to that service and its privacy policy applies. Never enter payment-card details here.</p>
+          <div class="inquiry-result" id="inquiry-result" hidden aria-live="polite">
+            <div class="inquiry-result__heading"><span aria-hidden="true">✳</span><strong>Your inquiry is ready to share</strong></div>
+            <p class="inquiry-result__note">Review the details, then choose WhatsApp or email to open a draft. It is not sent until you press send.</p>
+            <textarea id="inquiry-message" rows="8" readonly aria-label="Inquiry message to copy"></textarea>
+            <button class="copy-button" id="copy-inquiry" type="button">Copy inquiry text</button>
+            <div class="share-links">
+              <a class="share-link share-link--whatsapp" id="share-whatsapp" href="#inquiry" data-contact-whatsapp target="_blank" rel="noopener noreferrer">Open WhatsApp draft</a>
+              <a class="share-link" id="share-email" href="#inquiry" data-contact-email>Open email draft</a>
+            </div>
+            <p class="copy-status" id="copy-status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand brand--footer" href="#" aria-label="Red Sea Keepsakes by Paula Attalla home"><img class="brand__logo" src="assets/paula-attalla-logo.png" alt="Paula Attalla logo"><span class="brand__words"><strong>Red Sea Keepsakes</strong><small>by Paula Attalla</small></span></a>
+      <p>Hurghada, Egypt · Cash payment by arrangement</p>
+      <div class="footer-contact"><a href="#inquiry" data-contact-whatsapp target="_blank" rel="noopener noreferrer">WhatsApp</a><a href="#inquiry" data-contact-email>Email Paula</a></div>
+    </footer>
+  </body>
+</html>

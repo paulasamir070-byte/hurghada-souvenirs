@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Paula Attalla — smoke tests</title>
+    <style>
+      body { max-width: 900px; margin: 32px auto; padding: 0 20px; color: #2b1d18; font: 14px/1.6 "Segoe UI", Arial, sans-serif; }
+      h1 { margin-bottom: 4px; font: 600 28px Georgia, serif; }
+      #summary { color: #78655c; }
+      #results { padding-left: 20px; }
+      .pass { color: #246144; }
+      .fail { color: #a63e2f; }
+      iframe { display: block; width: 100%; height: 680px; margin-top: 24px; border: 1px solid #deddd3; }
+    </style>
+  </head>
+  <body>
+    <h1>Storefront smoke tests</h1>
+    <p id="summary" aria-live="polite">Running browser checks…</p>
+    <ol id="results"></ol>
+    <iframe id="storefront" src="../index.html" title="Storefront under test"></iframe>
+    <script>
+      const results = document.querySelector("#results");
+      const summary = document.querySelector("#summary");
+
+      function record(name, passed) {
+        const item = document.createElement("li");
+        item.className = passed ? "pass" : "fail";
+        item.textContent = `${passed ? "PASS" : "FAIL"} — ${name}`;
+        results.append(item);
+        if (!passed) throw new Error(name);
+      }
+
+      document.querySelector("#storefront").addEventListener("load", (event) => {
+        try {
+          const page = event.currentTarget.contentWindow;
+          const doc = page.document;
+          const count = () => doc.querySelectorAll("#product-grid .product-card").length;
+          const excursionListings = page.excursionListings;
+
+          record("starts with six souvenir collections and exactly two browsing choices", count() === 6 && doc.querySelectorAll(".filter-button").length === 2 && doc.querySelector('[data-filter="all"]') === null && !doc.querySelector(".hero-logo-panel"));
+          record("shows only souvenir choices in the initial inquiry selector", doc.querySelectorAll("#inquiry-item option").length === 7 && [...doc.querySelectorAll("#inquiry-item option")].slice(1).every((option) => option.textContent.endsWith("— Souvenir")));
+          record("keeps excursion-only date details out of the souvenir inquiry", doc.querySelector("#date-field").hidden && doc.querySelector("#quantity-label").textContent === "Quantity");
+          record("uses Paula's logo and links the store name to her brand", doc.querySelector(".brand__logo").complete && doc.querySelector(".brand__logo").naturalWidth > 0 && doc.querySelector(".brand__words").textContent.includes("Red Sea Keepsakes") && doc.querySelector(".brand__words").textContent.includes("Paula Attalla"));
+          record("uses the supplied WhatsApp and email details", doc.querySelector('a[href^="https://wa.me/201285128520"]') && doc.querySelector('a[href="mailto:drpaulaattalla@gmail.com"]'));
+          record("keeps souvenir photos out of the storefront until professional images are supplied", !doc.querySelector(".hero-showcase") && !doc.querySelector("#product-grid .product-photo") && ![...doc.images].some((image) => image.getAttribute("src").includes("assets/souvenirs/")) && doc.querySelector("#stock-ideas").textContent.includes("Product photos coming soon"));
+          const hieroglyphWatermark = doc.querySelector(".promise__watermark");
+          record("uses decorative hieroglyphs instead of Arabic text in the shopping section", [...hieroglyphWatermark.textContent].some((character) => character.codePointAt(0) >= 0x13000 && character.codePointAt(0) <= 0x1342f) && !/[\u0600-\u06ff]/.test(hieroglyphWatermark.textContent));
+          record("shows separate souvenir and excursion navigation actions", doc.querySelector('[data-show-category="souvenir"]') && doc.querySelector('[data-show-category="excursion"]'));
+
+          doc.querySelector('[data-filter="souvenir"]').click();
+          record("shows the six requested souvenir collections", count() === 6 && doc.querySelector('[data-filter="souvenir"]').getAttribute("aria-pressed") === "true");
+          const souvenirIds = ["papyrus-bookmarks", "papyrus-artwork", "linen-tote-bags", "linen-bags-and-pouches", "egyptian-keychains", "pharaonic-mugs-and-cups"];
+          record("includes papyrus, linen bags, keychains, and pharaonic drinkware only", souvenirIds.every((id) => doc.querySelector(`[data-select-listing="${id}"]`)) && !doc.querySelector('[data-select-listing="sea-glass-cup"]') && !doc.querySelector('[data-select-listing="scarab-magnet"]'));
+          record("renders the souvenir collections without unapproved product photos", doc.querySelectorAll("#product-grid .product-card--souvenir .product-photo").length === 0);
+          record("asks Paula to confirm sizes and prices instead of showing invented prices", [...doc.querySelectorAll("#product-grid .product-card")].every((card) => card.textContent.includes("Ask about sizes and current price") && !/EGP|USD|EUR/.test(card.textContent)) && doc.querySelector("#stock-ideas").textContent.includes("not shown here"));
+
+          doc.querySelector('[data-filter="excursion"]').click();
+          record("switches to one featured excursion and keeps other options secondary", count() === 1 && doc.querySelector('[data-filter="excursion"]').getAttribute("aria-pressed") === "true" && doc.querySelector("#stock-ideas").hidden && doc.querySelector("#excursion-suggestions").hidden === false);
+          record("shows date and guest fields only for excursion inquiries", !doc.querySelector("#date-field").hidden && doc.querySelector("#quantity-label").textContent === "Guests");
+          record("features the island-and-snorkelling trip from Paula's list", doc.querySelector("#product-grid [data-select-listing='orange-island-snacks']") && doc.querySelector("#product-grid").textContent.includes("Featured island-day idea"));
+          record("switches the inquiry selector to excursions only", doc.querySelectorAll("#inquiry-item option").length === 50 && [...doc.querySelectorAll("#inquiry-item option")].slice(1).every((option) => option.textContent.endsWith("— Excursion")));
+          record("keeps all other excursions in the collapsed suggestions list", doc.querySelectorAll("#excursion-suggestions-list .excursion-suggestion").length === 48 && !doc.querySelector("#excursion-suggestions").open);
+          record("retains 49 unique excursion descriptions and removes fare data", new Set(excursionListings.map((listing) => listing.id)).size === 49 && excursionListings.every((listing) => listing.detail && !listing.priceOptions && !listing.priceRange));
+          record("keeps excursion cards text-only until image rights are verified", doc.querySelectorAll("#product-grid .product-photo").length === 0 && doc.querySelector("#product-grid .listing-kicker").textContent === "Featured island-day idea");
+          record("applies a restrictive content policy and a privacy notice", doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content.includes("default-src 'self'") && doc.querySelector('meta[name="referrer"]').content === "no-referrer" && doc.querySelector(".privacy-note").textContent.includes("does not store or send your inquiry"));
+          record("does not display numeric excursion prices", [...doc.querySelectorAll("#product-grid .product-card")].every((card) => card.textContent.includes("Ask Paula for the current price") && !/EGP|USD|EUR/.test(card.textContent)));
+
+          const search = doc.querySelector("#catalog-search");
+          search.value = "stargazing";
+          search.dispatchEvent(new page.Event("input", { bubbles: true }));
+          record("search finds secondary excursion ideas without promoting them to cards", count() === 0 && doc.querySelectorAll("#excursion-suggestions-list .excursion-suggestion").length === 1 && doc.querySelector("#excursion-suggestions-list").textContent.includes("Desert safari & stargazing"));
+          search.value = "no matching listing";
+          search.dispatchEvent(new page.Event("input", { bubbles: true }));
+          record("empty search results have a helpful message", count() === 0 && doc.querySelector(".empty-state").textContent.includes("Open the suggestions") && doc.querySelectorAll("#excursion-suggestions-list .excursion-suggestion").length === 0);
+
+          search.value = "";
+          search.dispatchEvent(new page.Event("input", { bubbles: true }));
+          doc.querySelector('[data-filter="excursion"]').click();
+          doc.querySelector('#excursion-suggestions-list [data-select-listing="magawish-adventure-boat"]').click();
+          record("a listing card selects the excursion for the inquiry without a price selector", doc.querySelector("#inquiry-item").value === "magawish-adventure-boat" && !doc.querySelector("#inquiry-price-option"));
+          const form = doc.querySelector("#inquiry-form");
+          record("required inquiry fields prevent an incomplete request", !form.checkValidity());
+          form.elements.namedItem("name").value = "Sample Guest";
+          form.elements.namedItem("contact").value = "guest@example.test";
+          form.elements.namedItem("quantity").value = "2";
+          form.elements.namedItem("date").value = "2026-12-20";
+          form.requestSubmit();
+          const message = doc.querySelector("#inquiry-message").value;
+          record("inquiry draft asks Paula to confirm current price and trip details without including a fare", !doc.querySelector("#inquiry-result").hidden && message.includes("Magawish adventure boat") && message.includes("confirm the current price") && !/EGP|USD|EUR|1,200|1,440/.test(message));
+          record("inquiry draft keeps confirmation and cash-only terms", message.includes("not a confirmed order or booking") && message.includes("pay cash by arrangement") && message.includes("no online payment"));
+          record("WhatsApp and email open prefilled drafts without auto-sending", doc.querySelector("#share-whatsapp").href.includes("wa.me/201285128520?text=") && doc.querySelector("#share-email").href.startsWith("mailto:drpaulaattalla@gmail.com?subject=") && doc.querySelector(".inquiry-result__note").textContent.includes("not sent"));
+          record("does not publish unverified testimonials or star ratings", !doc.querySelector(".reviews") && !doc.querySelector("[itemtype*='Review']") && !doc.querySelector("[itemtype*='AggregateRating']"));
+
+          doc.querySelector('[data-filter="souvenir"]').click();
+          doc.querySelector('[data-select-listing="papyrus-artwork"]').click();
+          form.requestSubmit();
+          const souvenirMessage = doc.querySelector("#inquiry-message").value;
+          record("souvenir inquiry confirms design, size, price and has no stale excursion date", souvenirMessage.includes("Papyrus art, sheets & calendars") && souvenirMessage.includes("designs, material, sizes, current price") && souvenirMessage.includes("pay cash by arrangement") && !souvenirMessage.includes("Preferred date:"));
+
+          summary.textContent = `${results.children.length} checks passed.`;
+        } catch (error) {
+          summary.textContent = `A check failed: ${error.message}. If the storefront could not be accessed, serve the repository over localhost as described in README.md.`;
+        }
+      }, { once: true });
+    </script>
+  </body>
+</html>
