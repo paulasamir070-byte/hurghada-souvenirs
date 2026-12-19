@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#251715">
+    <meta name="referrer" content="no-referrer">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; form-action 'none'; upgrade-insecure-requests"
+    >
+    <meta
+      name="description"
+      content="Explore a Hurghada excursion from Paula Attalla. Review the supplied itinerary and ask for current details; no online payment."
+    >
+    <title>Hurghada excursion details | Red Sea Keepsakes</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="excursions.js" defer></script>
+    <script src="trip.js" defer></script>
+  </head>
+  <body>
+    <div class="top-note">
+      <span class="top-note__dot" aria-hidden="true"></span>
+      Hurghada excursions · Personal confirmation · No online payment
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Red Sea Keepsakes by Paula Attalla home">
+        <img class="brand__logo" src="assets/paula-attalla-logo.png" alt="Paula Attalla logo">
+        <span class="brand__words"><strong>Red Sea Keepsakes</strong><small>by Paula Attalla</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html?category=excursion#discover">Day trips</a>
+        <a href="index.html?category=souvenir#discover">Souvenirs</a>
+      </nav>
+      <a class="header-cta" href="index.html#inquiry">Ask Paula <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main class="trip-page">
+      <div class="trip-page__top">
+        <a class="trip-back-link" href="index.html?category=excursion#discover">← All excursions</a>
+      </div>
+
+      <div class="trip-not-found" id="trip-not-found" hidden>
+        <p class="eyebrow">Excursion details</p>
+        <h1>This trip could not be found.</h1>
+        <p>Choose an excursion from Paula’s current list to view its itinerary and details.</p>
+        <a class="button button--dark" href="index.html?category=excursion#discover">Browse excursions <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <article id="trip-detail" hidden>
+        <section class="trip-hero" aria-labelledby="trip-name">
+          <div class="trip-hero__copy">
+            <p class="eyebrow" id="trip-category"></p>
+            <h1 id="trip-name"></h1>
+            <p class="trip-hero__summary" id="trip-summary"></p>
+            <p class="trip-hero__meta" id="trip-meta"></p>
+            <div class="trip-hero__actions">
+              <a class="button button--dark" id="trip-inquiry" href="index.html#inquiry">Ask about this trip <span aria-hidden="true">↗</span></a>
+              <a class="button button--light" href="#trip-itinerary">Explore the itinerary <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+          <figure class="trip-cover" id="trip-cover" hidden>
+            <img id="trip-cover-image" alt="">
+            <figcaption id="trip-cover-caption"></figcaption>
+          </figure>
+          <div class="trip-cover-placeholder" id="trip-cover-placeholder" hidden>
+            <span aria-hidden="true">𓇳</span>
+            <p>A preview photo is not available on this page yet.</p>
+          </div>
+        </section>
+
+        <section class="trip-content" aria-label="Excursion information">
+          <div class="trip-main-column">
+            <section class="trip-panel" id="trip-itinerary" aria-labelledby="trip-itinerary-title">
+              <p class="eyebrow">From the supplied program</p>
+              <h2 id="trip-itinerary-title">What the day includes</h2>
+              <ul class="trip-itinerary" id="trip-itinerary-list"></ul>
+            </section>
+
+            <section class="trip-panel trip-gallery-panel" id="trip-gallery-section" aria-labelledby="trip-gallery-title" hidden>
+              <p class="eyebrow">Trip gallery</p>
+              <h2 id="trip-gallery-title">A closer look</h2>
+              <div class="trip-gallery" id="trip-gallery"></div>
+            </section>
+          </div>
+
+          <aside class="trip-sidebar">
+            <section class="trip-info-card" aria-labelledby="trip-logistics-title">
+              <p class="eyebrow">Before you enquire</p>
+              <h2 id="trip-logistics-title">The practical details</h2>
+              <dl class="trip-facts" id="trip-facts"></dl>
+              <p class="trip-confirmation">
+                The itinerary is transcribed from the supplied 2026 operator workbook. Please confirm current availability, timing, inclusions, pickup arrangements, and operator terms with Paula before booking.
+              </p>
+            </section>
+
+          </aside>
+        </section>
+
+        <section class="trip-booking-note">
+          <div>
+            <p class="eyebrow">No online checkout</p>
+            <h2>Ask first.<br><em>Confirm directly.</em></h2>
+          </div>
+          <p>Send Paula an inquiry to check the latest program and cash arrangements. Your message is only a request; it does not reserve a place or send a payment.</p>
+          <a class="button button--dark" id="trip-inquiry-bottom" href="index.html#inquiry">Ask Paula about this trip <span aria-hidden="true">↗</span></a>
+        </section>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand brand--footer" href="index.html" aria-label="Red Sea Keepsakes by Paula Attalla home">
+        <img class="brand__logo" src="assets/paula-attalla-logo.png" alt="Paula Attalla logo">
+        <span class="brand__words"><strong>Red Sea Keepsakes</strong><small>by Paula Attalla</small></span>
+      </a>
+      <p>Hurghada, Egypt · Cash payment by arrangement</p>
+      <div class="footer-contact"><a href="index.html?category=excursion#discover">All excursions</a><a href="index.html#inquiry">Contact Paula</a></div>
+    </footer>
+  </body>
+</html>

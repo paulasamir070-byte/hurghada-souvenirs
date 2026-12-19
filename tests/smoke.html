@@ -31,7 +31,7 @@
         if (!passed) throw new Error(name);
       }
 
-      document.querySelector("#storefront").addEventListener("load", (event) => {
+      document.querySelector("#storefront").addEventListener("load", async (event) => {
         try {
           const page = event.currentTarget.contentWindow;
           const doc = page.document;
@@ -56,29 +56,28 @@
           record("asks Paula to confirm sizes and prices instead of showing invented prices", [...doc.querySelectorAll("#product-grid .product-card")].every((card) => card.textContent.includes("Ask about sizes and current price") && !/EGP|USD|EUR/.test(card.textContent)) && doc.querySelector("#stock-ideas").textContent.includes("not shown here"));
 
           doc.querySelector('[data-filter="excursion"]').click();
-          record("switches to one featured excursion and keeps other options secondary", count() === 1 && doc.querySelector('[data-filter="excursion"]').getAttribute("aria-pressed") === "true" && doc.querySelector("#stock-ideas").hidden && doc.querySelector("#excursion-suggestions").hidden === false);
+          record("shows all 56 excursion options in the same catalogue grid", count() === 56 && doc.querySelector('[data-filter="excursion"]').getAttribute("aria-pressed") === "true" && doc.querySelector("#stock-ideas").hidden);
           record("shows date and guest fields only for excursion inquiries", !doc.querySelector("#date-field").hidden && doc.querySelector("#quantity-label").textContent === "Guests");
-          record("features the island-and-snorkelling trip from Paula's list", doc.querySelector("#product-grid [data-select-listing='orange-island-snacks']") && doc.querySelector("#product-grid").textContent.includes("Featured island-day idea"));
-          record("switches the inquiry selector to excursions only", doc.querySelectorAll("#inquiry-item option").length === 50 && [...doc.querySelectorAll("#inquiry-item option")].slice(1).every((option) => option.textContent.endsWith("— Excursion")));
-          record("keeps all other excursions in the collapsed suggestions list", doc.querySelectorAll("#excursion-suggestions-list .excursion-suggestion").length === 48 && !doc.querySelector("#excursion-suggestions").open);
-          record("retains 49 unique excursion descriptions and removes fare data", new Set(excursionListings.map((listing) => listing.id)).size === 49 && excursionListings.every((listing) => listing.detail && !listing.priceOptions && !listing.priceRange));
-          record("keeps excursion cards text-only until image rights are verified", doc.querySelectorAll("#product-grid .product-photo").length === 0 && doc.querySelector("#product-grid .listing-kicker").textContent === "Featured island-day idea");
+          record("shows full-program detail links for every excursion", doc.querySelectorAll("#product-grid a[href^='trip.html?id=']").length === 56 && doc.querySelector("#product-grid [data-select-listing='trip-a11']"));
+          record("switches the inquiry selector to excursions only", doc.querySelectorAll("#inquiry-item option").length === 57 && [...doc.querySelectorAll("#inquiry-item option")].slice(1).every((option) => option.textContent.endsWith("— Excursion")));
+          record("retains 56 unique fare-free excursion programs with full detail fields", new Set(excursionListings.map((listing) => listing.id)).size === 56 && excursionListings.every((listing) => listing.detail && listing.itinerary.length && listing.schedule && listing.transfers && listing.guestNotes && listing.cancellation && !listing.priceOptions && !listing.priceRange && !listing.albumUrl && !listing.photoUrl && !listing.videoUrl));
+          record("shows supplied preview photos without external image or Drive links", doc.querySelectorAll("#product-grid .product-photo img").length === 16 && doc.querySelectorAll("#product-grid .product-photo--placeholder").length === 40 && !/drive\.google\.com/i.test(doc.querySelector("#discover").innerHTML));
           record("applies a restrictive content policy and a privacy notice", doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content.includes("default-src 'self'") && doc.querySelector('meta[name="referrer"]').content === "no-referrer" && doc.querySelector(".privacy-note").textContent.includes("does not store or send your inquiry"));
           record("does not display numeric excursion prices", [...doc.querySelectorAll("#product-grid .product-card")].every((card) => card.textContent.includes("Ask Paula for the current price") && !/EGP|USD|EUR/.test(card.textContent)));
 
           const search = doc.querySelector("#catalog-search");
           search.value = "stargazing";
           search.dispatchEvent(new page.Event("input", { bubbles: true }));
-          record("search finds secondary excursion ideas without promoting them to cards", count() === 0 && doc.querySelectorAll("#excursion-suggestions-list .excursion-suggestion").length === 1 && doc.querySelector("#excursion-suggestions-list").textContent.includes("Desert safari & stargazing"));
+          record("search finds matching excursion cards", count() === 1 && doc.querySelector("#product-grid").textContent.includes("Night safari and stargazing"));
           search.value = "no matching listing";
           search.dispatchEvent(new page.Event("input", { bubbles: true }));
-          record("empty search results have a helpful message", count() === 0 && doc.querySelector(".empty-state").textContent.includes("Open the suggestions") && doc.querySelectorAll("#excursion-suggestions-list .excursion-suggestion").length === 0);
+          record("empty search results have a helpful message", count() === 0 && doc.querySelector(".empty-state").textContent.includes("No excursion programs match"));
 
           search.value = "";
           search.dispatchEvent(new page.Event("input", { bubbles: true }));
           doc.querySelector('[data-filter="excursion"]').click();
-          doc.querySelector('#excursion-suggestions-list [data-select-listing="magawish-adventure-boat"]').click();
-          record("a listing card selects the excursion for the inquiry without a price selector", doc.querySelector("#inquiry-item").value === "magawish-adventure-boat" && !doc.querySelector("#inquiry-price-option"));
+          doc.querySelector('#product-grid [data-select-listing="trip-a14"]').click();
+          record("a listing card selects the excursion for the inquiry without a price selector", doc.querySelector("#inquiry-item").value === "trip-a14" && !doc.querySelector("#inquiry-price-option"));
           const form = doc.querySelector("#inquiry-form");
           record("required inquiry fields prevent an incomplete request", !form.checkValidity());
           form.elements.namedItem("name").value = "Sample Guest";
@@ -87,7 +86,7 @@
           form.elements.namedItem("date").value = "2026-12-20";
           form.requestSubmit();
           const message = doc.querySelector("#inquiry-message").value;
-          record("inquiry draft asks Paula to confirm current price and trip details without including a fare", !doc.querySelector("#inquiry-result").hidden && message.includes("Magawish adventure boat") && message.includes("confirm the current price") && !/EGP|USD|EUR|1,200|1,440/.test(message));
+          record("inquiry draft asks Paula to confirm current price and trip details without including a fare", !doc.querySelector("#inquiry-result").hidden && message.includes("Magawish adventure boat and submarine") && message.includes("confirm the current price") && !/EGP|USD|EUR|1,200|1,440/.test(message));
           record("inquiry draft keeps confirmation and cash-only terms", message.includes("not a confirmed order or booking") && message.includes("pay cash by arrangement") && message.includes("no online payment"));
           record("WhatsApp and email open prefilled drafts without auto-sending", doc.querySelector("#share-whatsapp").href.includes("wa.me/201285128520?text=") && doc.querySelector("#share-email").href.startsWith("mailto:drpaulaattalla@gmail.com?subject=") && doc.querySelector(".inquiry-result__note").textContent.includes("not sent"));
           record("does not publish unverified testimonials or star ratings", !doc.querySelector(".reviews") && !doc.querySelector("[itemtype*='Review']") && !doc.querySelector("[itemtype*='AggregateRating']"));
@@ -97,6 +96,55 @@
           form.requestSubmit();
           const souvenirMessage = doc.querySelector("#inquiry-message").value;
           record("souvenir inquiry confirms design, size, price and has no stale excursion date", souvenirMessage.includes("Papyrus art, sheets & calendars") && souvenirMessage.includes("designs, material, sizes, current price") && souvenirMessage.includes("pay cash by arrangement") && !souvenirMessage.includes("Preferred date:"));
+
+          const detailFrame = document.createElement("iframe");
+          detailFrame.hidden = true;
+          document.body.append(detailFrame);
+          async function loadDetail(id) {
+            return new Promise((resolve, reject) => {
+              const timeout = setTimeout(() => reject(new Error(`Timed out loading trip ${id}`)), 5000);
+              detailFrame.onload = () => {
+                clearTimeout(timeout);
+                resolve(detailFrame.contentDocument);
+              };
+              detailFrame.src = `../trip.html?id=${encodeURIComponent(id)}`;
+            });
+          }
+          const firstTrip = excursionListings.find((listing) => listing.id === "trip-a11");
+          const firstDetail = await loadDetail(firstTrip.id);
+          record("excursion detail page renders the program and local photo without Drive links", !firstDetail.querySelector("#trip-detail").hidden && firstDetail.querySelector("#trip-name").textContent === firstTrip.name && firstDetail.querySelector("#trip-itinerary-list").children.length > 0 && !firstDetail.querySelector("#trip-cover").hidden && !firstDetail.querySelector("#trip-media-card") && !/drive\.google\.com/i.test(firstDetail.body.innerHTML));
+          const noMediaTrip = excursionListings.find((listing) => listing.id === "trip-a8");
+          const noMediaDetail = await loadDetail(noMediaTrip.id);
+          record("programs without supplied media show a clear placeholder and still render details", !noMediaDetail.querySelector("#trip-detail").hidden && !noMediaDetail.querySelector("#trip-cover-placeholder").hidden && noMediaDetail.querySelector("#trip-itinerary-list").children.length > 0);
+          const lastTrip = excursionListings.find((listing) => listing.id === "trip-e38");
+          const lastDetail = await loadDetail(lastTrip.id);
+          record("later workbook programs also resolve to fare-free detail pages", !lastDetail.querySelector("#trip-detail").hidden && lastDetail.querySelector("#trip-name").textContent === lastTrip.name && !/EGP|USD|EUR/.test(lastDetail.body.textContent));
+          let everyDetailRenders = true;
+          for (const listing of excursionListings) {
+            const page = await loadDetail(listing.id);
+            if (page.querySelector("#trip-detail").hidden
+              || page.querySelector("#trip-name").textContent !== listing.name
+              || !page.querySelector("#trip-itinerary-list").children.length
+              || /EGP|USD|EUR/.test(page.body.textContent)) {
+              everyDetailRenders = false;
+              break;
+            }
+          }
+          record("all 56 excursion routes render their own itinerary without fares", everyDetailRenders);
+
+          const preselectedFrame = document.createElement("iframe");
+          preselectedFrame.hidden = true;
+          document.body.append(preselectedFrame);
+          await new Promise((resolve, reject) => {
+            const timeout = setTimeout(() => reject(new Error("Timed out loading the preselected inquiry")), 5000);
+            preselectedFrame.onload = () => {
+              clearTimeout(timeout);
+              resolve();
+            };
+            preselectedFrame.src = "../index.html?trip=trip-a14#inquiry";
+          });
+          const preselectedDoc = preselectedFrame.contentDocument;
+          record("detail-page inquiry handoff selects the requested excursion", preselectedDoc.querySelector("#inquiry-item").value === "trip-a14" && preselectedDoc.querySelector('[data-filter="excursion"]').getAttribute("aria-pressed") === "true");
 
           summary.textContent = `${results.children.length} checks passed.`;
         } catch (error) {
