@@ -25,14 +25,18 @@ jobs:
           test -s index.html
           test -s app.js
           test -s excursions.js
+          test -s trip.html
+          test -s trip.js
           test -s styles.css
           test -s assets/paula-attalla-logo.png
+          test -d assets/trips
 
       - name: Prepare public site files
         run: |
-          mkdir -p _site/assets
-          cp index.html app.js excursions.js styles.css _site/
+          mkdir -p _site/assets/trips
+          cp index.html app.js excursions.js trip.html trip.js styles.css _site/
           cp assets/paula-attalla-logo.png _site/assets/
+          cp assets/trips/* _site/assets/trips/
           touch _site/.nojekyll
 
       - name: Upload Pages artifact

@@ -48,7 +48,7 @@
           </p>
           <div class="hero__actions">
             <a class="button button--dark" href="#discover" data-show-category="souvenir">Shop souvenirs <span aria-hidden="true">↓</span></a>
-            <a class="button button--light" href="#discover" data-show-category="excursion">See a day-trip idea <span aria-hidden="true">↗</span></a>
+            <a class="button button--light" href="#discover" data-show-category="excursion">Browse excursions <span aria-hidden="true">↗</span></a>
           </div>
           <div class="hero__meta">
             <span>Ask about availability</span><span aria-hidden="true">·</span><span>Pay in cash by arrangement</span>
@@ -68,7 +68,7 @@
         <div class="catalog-controls">
           <div class="filter-list" role="group" aria-label="Choose what to browse">
             <button class="filter-button is-active" type="button" data-filter="souvenir" aria-pressed="true">Souvenirs <span>6 collections</span></button>
-            <button class="filter-button" type="button" data-filter="excursion" aria-pressed="false">One featured trip</button>
+            <button class="filter-button" type="button" data-filter="excursion" aria-pressed="false">Excursions <span>56 programs</span></button>
           </div>
           <label class="search-box">
             <span class="sr-only">Search listings</span>
@@ -79,11 +79,6 @@
 
         <p id="catalog-status" class="sr-only" aria-live="polite"></p>
         <div class="product-grid" id="product-grid"></div>
-        <details class="excursion-suggestions" id="excursion-suggestions" hidden>
-          <summary>More trip suggestions from Paula's list</summary>
-          <p>These are secondary ideas, not a ranked list. Ask Paula to confirm the exact itinerary, current price, availability and operator details.</p>
-          <div class="excursion-suggestions__list" id="excursion-suggestions-list"></div>
-        </details>
         <section class="stock-ideas" id="stock-ideas" aria-labelledby="stock-ideas-title">
           <div class="stock-ideas__heading">
             <p class="eyebrow">Product photos coming soon</p>
@@ -91,7 +86,7 @@
             <p>The photos you shared helped identify the product types; they are not shown here. Confirm the design, fabric, dimensions, availability and final price before ordering.</p>
           </div>
         </section>
-        <p class="sample-disclaimer" id="excursion-disclaimer" hidden>Trip prices are not shown. Ask Paula to confirm current price, availability, pickup, inclusions, schedule and operator details. Any trip images are illustrative stock photos, not photos of a specific operator or outing.</p>
+        <p class="sample-disclaimer" id="excursion-disclaimer" hidden>Trip prices are not shown. Ask Paula to confirm current price, availability, pickup, inclusions, schedule and operator details. Preview photos are shown where suitable images were supplied.</p>
         <aside class="transfer-note">
           <strong>Cash payment, arranged directly</strong>
           <span>No online checkout. Confirm the final price and collection or delivery arrangement with Paula before placing an order.</span>

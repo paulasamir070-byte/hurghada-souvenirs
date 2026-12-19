@@ -43,11 +43,11 @@ const souvenirListings = [
   },
 ];
 
-const featuredExcursionId = "orange-island-snacks";
 const listings = [
   ...souvenirListings,
   ...window.excursionListings.map((listing) => ({
     ...listing,
+    tripCategory: listing.category,
     category: "excursion",
   })),
 ];
@@ -71,82 +71,143 @@ const catalogTitle = document.querySelector("#discover-title");
 const catalogIntro = document.querySelector("#catalog-intro");
 const stockIdeas = document.querySelector("#stock-ideas");
 const discover = document.querySelector("#discover");
-const excursionSuggestions = document.querySelector("#excursion-suggestions");
-const excursionSuggestionsList = document.querySelector("#excursion-suggestions-list");
 const excursionDisclaimer = document.querySelector("#excursion-disclaimer");
 const dateField = document.querySelector("#date-field");
 const dateInput = dateField.querySelector("input");
 const quantityLabel = document.querySelector("#quantity-label");
 const quantityInput = inquiryForm.elements.namedItem("quantity");
-let activeFilter = "souvenir";
+const pageParams = new URLSearchParams(window.location.search);
+const requestedTripId = pageParams.get("trip");
+const requestedTrip = listings.find((listing) => listing.id === requestedTripId);
+const requestedCategory = pageParams.get("category");
+let activeFilter = requestedTrip
+  ? requestedTrip.category
+  : requestedCategory === "excursion"
+    ? "excursion"
+    : "souvenir";
 
 function renderCard(listing) {
   const categoryLabel = listing.category === "souvenir" ? "Souvenir" : "Excursion";
-  const listingType = listing.category === "excursion"
-    ? `<p class="listing-kicker">${listing.id === featuredExcursionId ? "Featured island-day idea" : categoryLabel}</p>`
-    : "";
-  const pricing = listing.category === "excursion"
-    ? `<p class="price-on-request">Ask Paula for the current price</p>`
-    : `<p class="price-on-request">Ask about sizes and current price</p>`;
-  return `
-    <article class="product-card product-card--${listing.category}">
-      <div class="product-info">
-        ${listingType}
-        <div class="product-info__top">
-          <h3>${listing.name}</h3>
-        </div>
-        ${pricing}
-        <p class="product-info__detail">${listing.detail}</p>
-        <div class="product-info__bottom">
-          <span class="product-meta">${listing.meta}</span>
-          <button class="choose-listing" type="button" data-select-listing="${listing.id}">Ask about this <span aria-hidden="true">↗</span></button>
-        </div>
-      </div>
-    </article>`;
+  const article = document.createElement("article");
+  article.className = `product-card product-card--${listing.category}`;
+
+  if (listing.category === "excursion") {
+    const photo = document.createElement("div");
+    photo.className = "product-photo";
+    const showPlaceholder = () => {
+      photo.classList.add("product-photo--placeholder");
+      const mark = document.createElement("span");
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = "𓇳";
+      photo.replaceChildren(mark);
+    };
+    const preview = Array.isArray(listing.photos) ? listing.photos[0] : null;
+    const src = preview && typeof preview.src === "string" && /^assets\/trips\/[a-z0-9._-]+$/i.test(preview.src)
+      ? preview.src
+      : "";
+    if (src) {
+      const image = document.createElement("img");
+      image.src = src;
+      image.alt = preview.alt || `${listing.name} excursion photo`;
+      image.loading = "lazy";
+      image.decoding = "async";
+      image.addEventListener("error", showPlaceholder, { once: true });
+      photo.append(image);
+    } else {
+      showPlaceholder();
+    }
+    article.append(photo);
+  }
+
+  const info = document.createElement("div");
+  info.className = "product-info";
+
+  if (listing.category === "excursion") {
+    const kicker = document.createElement("p");
+    kicker.className = "listing-kicker";
+    kicker.textContent = listing.tripCategory || categoryLabel;
+    info.append(kicker);
+  }
+
+  const top = document.createElement("div");
+  top.className = "product-info__top";
+  const title = document.createElement("h3");
+  title.textContent = listing.name;
+  top.append(title);
+  info.append(top);
+
+  const pricing = document.createElement("p");
+  pricing.className = "price-on-request";
+  pricing.textContent = listing.category === "excursion"
+    ? "Ask Paula for the current price"
+    : "Ask about sizes and current price";
+  info.append(pricing);
+
+  const detail = document.createElement("p");
+  detail.className = "product-info__detail";
+  detail.textContent = listing.detail;
+  info.append(detail);
+
+  const bottom = document.createElement("div");
+  bottom.className = "product-info__bottom";
+  const meta = document.createElement("span");
+  meta.className = "product-meta";
+  meta.textContent = listing.meta;
+  bottom.append(meta);
+
+  if (listing.category === "excursion") {
+    const detailsLink = document.createElement("a");
+    detailsLink.className = "listing-detail-link";
+    detailsLink.href = `trip.html?id=${encodeURIComponent(listing.id)}`;
+    detailsLink.textContent = "View full program";
+    bottom.append(detailsLink);
+  }
+
+  const selectButton = document.createElement("button");
+  selectButton.className = "choose-listing";
+  selectButton.type = "button";
+  selectButton.dataset.selectListing = listing.id;
+  selectButton.textContent = "Ask about this ↗";
+  bottom.append(selectButton);
+  info.append(bottom);
+  article.append(info);
+  return article;
 }
 
 function renderListings() {
   const query = searchInput.value.trim().toLocaleLowerCase();
   const filtered = listings.filter((listing) => {
     const categoryMatches = listing.category === activeFilter;
-    const searchMatches = `${listing.name} ${listing.detail} ${listing.category} ${listing.meta}`.toLocaleLowerCase().includes(query);
+    const searchMatches = `${listing.name} ${listing.detail} ${listing.tripCategory || ""} ${listing.meta}`.toLocaleLowerCase().includes(query);
     return categoryMatches && searchMatches;
   });
 
-  if (activeFilter === "excursion") {
-    const featured = filtered.find((listing) => listing.id === featuredExcursionId);
-    const suggestions = filtered.filter((listing) => listing.id !== featuredExcursionId);
-    productGrid.innerHTML = featured
-      ? renderCard(featured)
-      : `<p class="empty-state">No featured trip matches that search. Open the suggestions below to explore other ideas.</p>`;
-    excursionSuggestionsList.innerHTML = suggestions.map((listing) => `
-      <button class="excursion-suggestion" type="button" data-select-listing="${listing.id}">
-        <strong>${listing.name}</strong><span>${listing.detail}</span>
-      </button>`).join("");
-    excursionSuggestions.querySelector("summary").textContent = `More trip suggestions (${suggestions.length})`;
-    excursionSuggestions.hidden = false;
-    stockIdeas.hidden = true;
-    excursionDisclaimer.hidden = false;
-    catalogStatus.textContent = `${featured ? "1 featured trip" : "No featured trip"} and ${suggestions.length} suggestions shown.`;
-    return;
+  if (filtered.length) {
+    productGrid.replaceChildren(...filtered.map(renderCard));
+  } else {
+    const emptyState = document.createElement("p");
+    emptyState.className = "empty-state";
+    emptyState.textContent = activeFilter === "excursion"
+      ? "No excursion programs match that search. Try another word."
+      : "No souvenir ideas match that search. Try another word.";
+    productGrid.replaceChildren(emptyState);
   }
-
-  productGrid.innerHTML = filtered.length
-    ? filtered.map(renderCard).join("")
-    : `<p class="empty-state">No souvenir ideas match that search. Try another word.</p>`;
-  excursionSuggestions.hidden = true;
-  stockIdeas.hidden = false;
-  excursionDisclaimer.hidden = true;
-  catalogStatus.textContent = `${filtered.length} souvenir ${filtered.length === 1 ? "category" : "categories"} shown.`;
+  const isExcursion = activeFilter === "excursion";
+  stockIdeas.hidden = isExcursion;
+  excursionDisclaimer.hidden = !isExcursion;
+  catalogStatus.textContent = isExcursion
+    ? `${filtered.length} excursion ${filtered.length === 1 ? "program" : "programs"} shown.`
+    : `${filtered.length} souvenir ${filtered.length === 1 ? "category" : "categories"} shown.`;
 }
 
 function populateSelect() {
-  const options = listings.filter((listing) => listing.category === activeFilter).map((listing) => {
-    const category = listing.category === "souvenir" ? "Souvenir" : "Excursion";
-    return `<option value="${listing.id}">${listing.name} — ${category}</option>`;
-  });
-  itemSelect.replaceChildren(new Option("Choose a listing", ""));
-  itemSelect.insertAdjacentHTML("beforeend", options.join(""));
+  const options = listings
+    .filter((listing) => listing.category === activeFilter)
+    .map((listing) => {
+      const category = listing.category === "souvenir" ? "Souvenir" : "Excursion";
+      return new Option(`${listing.name} — ${category}`, listing.id);
+    });
+  itemSelect.replaceChildren(new Option("Choose a listing", ""), ...options);
 }
 
 function buildInquiryMessage(formData) {
@@ -209,7 +270,6 @@ function setCategory(category) {
     quantityInput.value = "1";
   }
   activeFilter = category;
-  discover.classList.toggle("discover--excursions", category === "excursion");
   filterButtons.forEach((button) => {
     const selected = button.dataset.filter === category;
     button.classList.toggle("is-active", selected);
@@ -217,10 +277,10 @@ function setCategory(category) {
   });
   catalogTitle.innerHTML = category === "souvenir"
     ? "Bring home<br><em>a little Egypt.</em>"
-    : "A Red Sea day<br><em>by request.</em>";
+    : "Explore Hurghada<br><em>your way.</em>";
   catalogIntro.textContent = category === "souvenir"
     ? "Papyrus in a full size range, linen tote bags and pouches, keychains, and pharaonic drinkware. Ask Paula to confirm designs, stock and prices."
-    : "Island-and-snorkelling days are a Hurghada highlight. One matching trip is featured; the rest stay as quieter suggestions below.";
+    : "Browse all available programs, open a trip for its full itinerary, and ask Paula to confirm current availability and details.";
   dateField.hidden = category !== "excursion";
   quantityLabel.textContent = category === "souvenir" ? "Quantity" : "Guests";
   populateSelect();
@@ -270,5 +330,6 @@ copyButton.addEventListener("click", async () => {
 });
 
 setCategory(activeFilter);
+if (requestedTrip) itemSelect.value = requestedTrip.id;
 renderListings();
 configureContactLinks();
