@@ -139,8 +139,8 @@ function renderCard(listing) {
   const pricing = document.createElement("p");
   pricing.className = "price-on-request";
   pricing.textContent = listing.category === "excursion"
-    ? "Ask Paula for the current price"
-    : "Ask about sizes and current price";
+    ? "Sizes and prices to confirm"
+    : "Sizes and prices to confirm";
   info.append(pricing);
 
   const detail = document.createElement("p");
