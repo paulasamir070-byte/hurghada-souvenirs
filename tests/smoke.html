@@ -64,6 +64,7 @@
           const homeLocation = page.location.href;
           homeCategoryCards.find((button) => button.dataset.tripCategory === "Boat trips").click();
           record("selecting a home category filters programs without leaving the page", page.location.href === homeLocation && doc.querySelectorAll("#product-grid .product-card--excursion").length === 4 && doc.querySelector("#product-grid").hidden === false);
+          record("choosing a trip opens its details in the current tab", [...doc.querySelectorAll("#product-grid .listing-detail-link")].length === 4 && [...doc.querySelectorAll("#product-grid .listing-detail-link")].every((link) => link.href.includes("trip.html?id=") && !link.target));
           doc.querySelector("[data-clear-trip-category]").click();
           record("returns from filtered programs to categories on the same page", doc.querySelectorAll("#excursion-categories [data-trip-category]").length === 8 && doc.querySelector("#product-grid").hidden);
           record("shows date and guest fields only for excursion inquiries", !doc.querySelector("#date-field").hidden && doc.querySelector("#quantity-label").textContent === "Guests");
@@ -126,7 +127,7 @@
           const boatButton = categoryDoc.querySelector('#excursion-category-nav button[data-category="Boat trips"]');
           boatButton.click();
           record("category button filters the catalogue without navigating away", categoryDoc.querySelector("#category-title").textContent === "Boat trips" && categoryDoc.querySelectorAll("#excursion-grid .product-card").length === 4 && categoryDoc.querySelector('#excursion-category-nav button[data-category="Boat trips"]').getAttribute("aria-pressed") === "true");
-          record("filtered programs retain links to their full itineraries", [...categoryDoc.querySelectorAll("#excursion-grid .listing-detail-link")].every((link) => link.href.includes("trip.html?id=")));
+          record("filtered programs open full itineraries in the current tab", [...categoryDoc.querySelectorAll("#excursion-grid .listing-detail-link")].every((link) => link.href.includes("trip.html?id=") && !link.target));
           categoryDoc.querySelector('#excursion-category-nav button[data-category="Sea & reef trips"]').click();
           record("choosing another category updates the same catalogue to its programs", categoryDoc.querySelector("#category-title").textContent === "Sea & reef trips" && categoryDoc.querySelectorAll("#excursion-grid .product-card").length === 29);
 

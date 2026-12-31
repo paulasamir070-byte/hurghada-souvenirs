@@ -1,6 +1,6 @@
 # Red Sea Keepsakes by Paula Attalla
 
-A no-build static storefront for Egyptian-inspired souvenirs in Hurghada, with all 56 excursions browsable by category on the same page. Category buttons filter the programs in place, and each program has a fare-free detail page with itinerary and practical notes; selected local preview photos are included without external media links. Visitors send an inquiry through WhatsApp or email; there is no booking backend or online payment.
+A no-build static storefront for Egyptian-inspired souvenirs in Hurghada, with all 56 excursions browsable by category on the same page. Category buttons filter the programs in place, and choosing a trip opens its fare-free itinerary in the current tab, not a new tab; selected local preview photos are included without external media links. Visitors send an inquiry through WhatsApp or email; there is no booking backend or online payment.
 
 ## Run locally
 
