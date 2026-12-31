@@ -89,6 +89,12 @@ h1, h2, h3, p { margin-top: 0; }
 .search-box input { width: 100%; padding: 7px 0; border: 0; outline: none; background: transparent; color: var(--ink); font-size: 10px; }
 .search-box input::placeholder { color: #a0a49b; }
 .product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 27px 19px; }
+#product-grid[hidden], .excursion-categories[hidden] { display: none; }
+.excursion-categories { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.excursion-category-card { display: flex; min-height: 124px; flex-direction: column; justify-content: space-between; gap: 20px; padding: 19px; border: 1px solid #d7d4c6; border-top: 3px solid var(--sea); background: #fffaf1; box-shadow: 0 8px 24px #38231a0a; transition: transform .18s ease, border-color .18s ease; }
+.excursion-category-card:hover { transform: translateY(-3px); border-color: var(--gold); }
+.excursion-category-card strong { font-family: var(--serif); font-size: 19px; font-weight: 600; }
+.excursion-category-card span { color: var(--muted); font-size: 9px; }
 .product-card { min-width: 0; overflow: hidden; border: 1px solid #e4d7c3; background: #fffaf1; box-shadow: 0 8px 24px #38231a0a; animation: appear .35s ease both; }
 .product-card--souvenir { border-top: 3px solid var(--gold); }
 .product-photo { display: grid; overflow: hidden; width: 100%; aspect-ratio: 4 / 3; place-items: center; background: #e9dec9; }
@@ -212,12 +218,31 @@ h1, h2, h3, p { margin-top: 0; }
 .site-footer p, .site-footer > span { margin: 0; color: #8b9189; font-size: 8px; }
 .footer-contact { display: flex; gap: 13px; color: var(--deep-sea); font-size: 9px; font-weight: 700; }
 
+.excursions-page { padding-bottom: 70px; }
+.excursions-heading { padding-top: 26px; padding-bottom: 46px; }
+.excursions-heading .trip-back-link { display: inline-block; margin-bottom: 28px; }
+.excursions-heading .eyebrow { margin-bottom: 14px; }
+.excursions-heading h1 { margin: 0; font-family: var(--serif); font-size: clamp(44px, 5.2vw, 70px); font-weight: 500; letter-spacing: -.05em; line-height: 1.05; }
+.excursions-heading h1 em { color: var(--coral); font-weight: 500; }
+.excursions-heading > p:last-child { max-width: 620px; margin: 18px 0 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+.excursions-catalog__top { display: flex; align-items: end; justify-content: space-between; gap: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.excursions-catalog__top .eyebrow { margin-bottom: 8px; }
+.excursions-catalog__top h2 { margin: 0; font-family: var(--serif); font-size: clamp(30px, 3.5vw, 43px); font-weight: 500; }
+.excursion-category-nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 0 24px; }
+.excursion-category-button { display: inline-flex; min-height: 37px; align-items: center; padding: 0 12px; border: 1px solid #d6c9b2; background: #fffaf1; color: var(--deep-sea); font-size: 9px; font-weight: 700; transition: border-color .18s ease, background .18s ease; }
+.excursion-category-button:hover, .excursion-category-button.is-active { border-color: var(--sea); background: #e5ece5; }
+.excursions-count { margin: 0 0 15px; color: var(--muted); font-size: 9px; }
+.excursions-catalog .sample-disclaimer { margin-top: 34px; }
+.excursion-inquiry-link { display: inline-flex; margin-top: 12px; padding: 7px 0; border: 0; border-bottom: 1px solid #b5b5a7; background: transparent; color: var(--ink); font-size: 9px; font-weight: 700; }
+.excursion-inquiry-link:hover { border-color: var(--coral); color: var(--coral); }
+
 @media (min-width: 1441px) { .promise { padding-right: max(12.5%, calc((100% - 1080px)/2)); padding-left: max(12.5%, calc((100% - 1080px)/2)); } }
 @media (max-width: 900px) {
   .site-header { padding-right: 5%; padding-left: 5%; }
   .hero { padding-right: 6%; padding-left: 6%; }
   .section-wrap { padding-right: 6%; padding-left: 6%; }
   .product-grid { gap: 26px 15px; }
+  .excursion-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .promise { padding-right: 8%; padding-left: 8%; }
   .inquiry { gap: 7%; }
 }
@@ -244,6 +269,10 @@ h1, h2, h3, p { margin-top: 0; }
   .filter-list { justify-content: space-between; gap: 12px; }
   .filter-button { min-height: 41px; font-size: 9px; }
   .product-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 23px 12px; }
+  .excursion-categories { gap: 10px; }
+  .excursion-category-card { min-height: 105px; padding: 14px; }
+  .excursion-category-card strong { font-size: 16px; }
+  .excursions-catalog__top { align-items: start; flex-direction: column; }
   .product-info h3 { font-size: 15px; }
   .product-info__top { align-items: start; }
   .product-info { padding: 11px 10px 12px; }
@@ -274,6 +303,7 @@ h1, h2, h3, p { margin-top: 0; }
   .main-nav { gap: 9px; font-size: 9px; }
   .brand { font-size: 13px; }
   .product-grid { grid-template-columns: 1fr; }
+  .excursion-categories { grid-template-columns: 1fr; }
   .stock-ideas__grid { grid-template-columns: 1fr; }
   .product-info__detail { min-height: 0; }
   .form-row { grid-template-columns: 1fr; }
