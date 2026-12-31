@@ -58,6 +58,7 @@ const businessContact = {
 };
 
 const productGrid = document.querySelector("#product-grid");
+const excursionCategories = document.querySelector("#excursion-categories");
 const filterButtons = [...document.querySelectorAll(".filter-button")];
 const searchInput = document.querySelector("#catalog-search");
 const catalogStatus = document.querySelector("#catalog-status");
@@ -71,7 +72,6 @@ const catalogTitle = document.querySelector("#discover-title");
 const catalogIntro = document.querySelector("#catalog-intro");
 const stockIdeas = document.querySelector("#stock-ideas");
 const discover = document.querySelector("#discover");
-const excursionDisclaimer = document.querySelector("#excursion-disclaimer");
 const dateField = document.querySelector("#date-field");
 const dateInput = dateField.querySelector("input");
 const quantityLabel = document.querySelector("#quantity-label");
@@ -176,6 +176,37 @@ function renderCard(listing) {
 
 function renderListings() {
   const query = searchInput.value.trim().toLocaleLowerCase();
+  const isExcursion = activeFilter === "excursion";
+  if (isExcursion) {
+    const categories = [...new Set(listings
+      .filter((listing) => listing.category === "excursion")
+      .map((listing) => listing.tripCategory))];
+    const preferredOrder = ["Boat trips", "Sea & reef trips", "Desert", "Horse & camel rides", "Water parks", "Wellness", "Cultural day trips", "Attraction"];
+    categories.sort((left, right) => preferredOrder.indexOf(left) - preferredOrder.indexOf(right));
+    const filteredCategories = categories.filter((category) => category.toLocaleLowerCase().includes(query));
+    excursionCategories.replaceChildren(...filteredCategories.map((category) => {
+      const count = listings.filter((listing) => listing.category === "excursion" && listing.tripCategory === category).length;
+      const link = document.createElement("a");
+      link.className = "excursion-category-card";
+      link.href = `excursions.html?category=${encodeURIComponent(category)}`;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      const name = document.createElement("strong");
+      name.textContent = category;
+      const detail = document.createElement("span");
+      detail.textContent = `${count} ${count === 1 ? "program" : "programs"} · Open category`;
+      link.append(name, detail);
+      return link;
+    }));
+    productGrid.hidden = true;
+    excursionCategories.hidden = false;
+    stockIdeas.hidden = true;
+    catalogStatus.textContent = `${filteredCategories.length} excursion ${filteredCategories.length === 1 ? "category" : "categories"} shown.`;
+    return;
+  }
+
+  productGrid.hidden = false;
+  excursionCategories.hidden = true;
   const filtered = listings.filter((listing) => {
     const categoryMatches = listing.category === activeFilter;
     const searchMatches = `${listing.name} ${listing.detail} ${listing.tripCategory || ""} ${listing.meta}`.toLocaleLowerCase().includes(query);
@@ -192,12 +223,8 @@ function renderListings() {
       : "No souvenir ideas match that search. Try another word.";
     productGrid.replaceChildren(emptyState);
   }
-  const isExcursion = activeFilter === "excursion";
-  stockIdeas.hidden = isExcursion;
-  excursionDisclaimer.hidden = !isExcursion;
-  catalogStatus.textContent = isExcursion
-    ? `${filtered.length} excursion ${filtered.length === 1 ? "program" : "programs"} shown.`
-    : `${filtered.length} souvenir ${filtered.length === 1 ? "category" : "categories"} shown.`;
+  stockIdeas.hidden = false;
+  catalogStatus.textContent = `${filtered.length} souvenir ${filtered.length === 1 ? "category" : "categories"} shown.`;
 }
 
 function populateSelect() {
@@ -280,14 +307,15 @@ function setCategory(category) {
     : "Explore Hurghada<br><em>your way.</em>";
   catalogIntro.textContent = category === "souvenir"
     ? "Papyrus in a full size range, linen tote bags and pouches, keychains, and pharaonic drinkware. Ask Paula to confirm designs, stock and prices."
-    : "Browse all available programs, open a trip for its full itinerary, and ask Paula to confirm current availability and details.";
+    : "Choose a trip category to browse programs and open the full itinerary on a separate page.";
+  searchInput.placeholder = category === "souvenir" ? "Search souvenirs or trip ideas..." : "Search excursion categories...";
   dateField.hidden = category !== "excursion";
   quantityLabel.textContent = category === "souvenir" ? "Quantity" : "Guests";
   populateSelect();
   renderListings();
 }
 
-document.querySelectorAll("[data-show-category]").forEach((link) => {
+document.querySelectorAll('[data-show-category="souvenir"]').forEach((link) => {
   link.addEventListener("click", () => setCategory(link.dataset.showCategory));
 });
 

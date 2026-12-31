@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#251715">
+    <meta name="referrer" content="no-referrer">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; frame-src 'none'; form-action 'none'; upgrade-insecure-requests"
+    >
+    <meta
+      name="description"
+      content="Browse Hurghada boat trips, Red Sea and reef excursions, desert trips and more. View trip details and message Paula to enquire."
+    >
+    <title>Hurghada Excursions | Red Sea Keepsakes</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="excursions.js" defer></script>
+    <script src="excursions-page.js" defer></script>
+  </head>
+  <body>
+    <div class="top-note">
+      <span class="top-note__dot" aria-hidden="true"></span>
+      Hurghada excursions · Personal confirmation
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="index.html" aria-label="Red Sea Keepsakes by Paula Attalla home">
+        <img class="brand__logo" src="assets/paula-attalla-logo.png" alt="Paula Attalla logo">
+        <span class="brand__words"><strong>Red Sea Keepsakes</strong><small>by Paula Attalla</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html#discover">Souvenirs</a>
+        <a href="index.html#about">About</a>
+      </nav>
+      <a class="header-cta" href="index.html#inquiry">Ask Paula <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main class="excursions-page">
+      <section class="excursions-heading section-wrap" aria-labelledby="excursions-title">
+        <a class="trip-back-link" href="index.html">← Back to the home page</a>
+        <p class="eyebrow">Paula Attalla · Hurghada, Egypt</p>
+        <h1 id="excursions-title">Explore Hurghada<br><em>your way.</em></h1>
+        <p>Choose a category to see the available programs. Each trip has its own page with itinerary details and photos where available.</p>
+      </section>
+
+      <section class="excursions-catalog section-wrap" id="excursion-catalog" aria-labelledby="category-title">
+        <div class="excursions-catalog__top">
+          <div>
+            <p class="eyebrow">Browse by experience</p>
+            <h2 id="category-title">All excursions</h2>
+          </div>
+          <label class="search-box">
+            <span class="sr-only">Search excursions</span>
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" stroke-width="1.5"/><path d="m13.2 13.2 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input id="excursion-search" type="search" placeholder="Search excursions..." autocomplete="off">
+          </label>
+        </div>
+        <nav class="excursion-category-nav" id="excursion-category-nav" aria-label="Excursion categories"></nav>
+        <p class="excursions-count" id="excursions-count" aria-live="polite"></p>
+        <div class="product-grid" id="excursion-grid"></div>
+        <p class="sample-disclaimer">Prices are not shown. Ask Paula to confirm current availability, price, schedule, pickup, inclusions and operator details before booking.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand brand--footer" href="index.html" aria-label="Red Sea Keepsakes by Paula Attalla home">
+        <img class="brand__logo" src="assets/paula-attalla-logo.png" alt="Paula Attalla logo">
+        <span class="brand__words"><strong>Red Sea Keepsakes</strong><small>by Paula Attalla</small></span>
+      </a>
+      <p>Hurghada, Egypt</p>
+      <div class="footer-contact"><a href="index.html#inquiry">Contact Paula</a></div>
+    </footer>
+  </body>
+</html>

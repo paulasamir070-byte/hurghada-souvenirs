@@ -56,6 +56,7 @@ if (!trip) {
   document.querySelector('meta[name="description"]').content =
     `${trip.name} in Hurghada: review the supplied itinerary and ask Paula to confirm current details. No online payment.`;
   document.querySelector("#trip-category").textContent = trip.category;
+  document.querySelector(".trip-back-link").href = `excursions.html?category=${encodeURIComponent(trip.category)}`;
   document.querySelector("#trip-name").textContent = trip.name;
   document.querySelector("#trip-summary").textContent = trip.detail;
   document.querySelector("#trip-meta").textContent = trip.meta;
