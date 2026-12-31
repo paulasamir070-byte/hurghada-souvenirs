@@ -11,7 +11,7 @@ const categoryOrder = [
 const categoryParam = new URLSearchParams(window.location.search).get("category");
 const categoryNames = [...new Set(window.excursionListings.map((listing) => listing.category))]
   .sort((left, right) => categoryOrder.indexOf(left) - categoryOrder.indexOf(right));
-const activeCategory = categoryNames.includes(categoryParam) ? categoryParam : "";
+let activeCategory = categoryNames.includes(categoryParam) ? categoryParam : "";
 const categoryNav = document.querySelector("#excursion-category-nav");
 const excursionGrid = document.querySelector("#excursion-grid");
 const searchInput = document.querySelector("#excursion-search");
@@ -19,14 +19,13 @@ const title = document.querySelector("#category-title");
 const count = document.querySelector("#excursions-count");
 
 function categoryLink(label, category) {
-  const link = document.createElement("a");
-  link.className = `excursion-category-button${category === activeCategory ? " is-active" : ""}`;
-  link.href = category ? `excursions.html?category=${encodeURIComponent(category)}` : "excursions.html";
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.textContent = label;
-  if (category === activeCategory) link.setAttribute("aria-current", "page");
-  return link;
+  const button = document.createElement("button");
+  button.className = `excursion-category-button${category === activeCategory ? " is-active" : ""}`;
+  button.type = "button";
+  button.dataset.category = category;
+  button.textContent = label;
+  button.setAttribute("aria-pressed", String(category === activeCategory));
+  return button;
 }
 
 function renderCategoryNav() {
@@ -135,10 +134,19 @@ function renderListings() {
     ? window.excursionListings.filter((listing) => listing.category === activeCategory).length
     : window.excursionListings.length;
   count.textContent = `${filtered.length} of ${categoryCount} ${categoryCount === 1 ? "program" : "programs"}`;
+  title.textContent = activeCategory || "All excursions";
+  searchInput.placeholder = activeCategory ? `Search ${activeCategory.toLocaleLowerCase()}...` : "Search excursions...";
+  renderCategoryNav();
 }
 
-title.textContent = activeCategory || "All excursions";
-searchInput.placeholder = activeCategory ? `Search ${activeCategory.toLocaleLowerCase()}...` : "Search excursions...";
+categoryNav.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-category]");
+  if (!button) return;
+  activeCategory = button.dataset.category;
+  renderListings();
+  excursionGrid.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
 renderCategoryNav();
 renderListings();
 searchInput.addEventListener("input", renderListings);

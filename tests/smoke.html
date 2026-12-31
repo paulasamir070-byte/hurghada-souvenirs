@@ -48,7 +48,7 @@
           record("uses the correct he/him About copy and keeps the requested FAQs", doc.querySelector("#about").textContent.includes("He helps visitors") && doc.querySelector("#about").textContent.includes("Message him") && doc.querySelectorAll("#faq details").length === 5);
           const hieroglyphWatermark = doc.querySelector(".promise__watermark");
           record("uses decorative hieroglyphs instead of Arabic text in the shopping section", [...hieroglyphWatermark.textContent].some((character) => character.codePointAt(0) >= 0x13000 && character.codePointAt(0) <= 0x1342f) && !/[\u0600-\u06ff]/.test(hieroglyphWatermark.textContent));
-          record("links to the separate excursion catalogue in a new tab", doc.querySelector('[href="excursions.html"][target="_blank"]') && doc.querySelector('[href="excursions.html"][target="_blank"]').rel.includes("noopener"));
+          record("keeps excursion navigation on the home page", [...doc.querySelectorAll('[data-show-category="excursion"]')].every((link) => link.getAttribute("href") === "#discover" && !link.target));
 
           doc.querySelector('[data-filter="souvenir"]').click();
           record("shows the six requested souvenir collections", count() === 6 && doc.querySelector('[data-filter="souvenir"]').getAttribute("aria-pressed") === "true");
@@ -58,9 +58,14 @@
           record("asks Paula to confirm sizes and prices instead of showing invented prices", [...doc.querySelectorAll("#product-grid .product-card")].every((card) => card.textContent.includes("Sizes and prices to confirm") && !/EGP|USD|EUR/.test(card.textContent)) && doc.querySelector("#stock-ideas").textContent.includes("Sizes and prices"));
 
           doc.querySelector('[data-filter="excursion"]').click();
-          const homeCategoryCards = [...doc.querySelectorAll("#excursion-categories a")];
+          const homeCategoryCards = [...doc.querySelectorAll("#excursion-categories [data-trip-category]")];
           record("shows excursion category buttons rather than mixing all trips into the souvenir grid", count() === 6 && doc.querySelector("#product-grid").hidden && homeCategoryCards.length === 8 && doc.querySelector("#excursion-categories").hidden === false && doc.querySelector("#stock-ideas").hidden);
-          record("provides the expected trip categories as separate-tab links", ["Boat trips", "Sea & reef trips", "Desert"].every((category) => homeCategoryCards.some((link) => link.textContent.includes(category) && link.target === "_blank" && link.rel.includes("noopener"))));
+          record("provides the expected excursion categories as in-page buttons", ["Boat trips", "Sea & reef trips", "Desert"].every((category) => homeCategoryCards.some((button) => button.tagName === "BUTTON" && button.textContent.includes(category) && !button.hasAttribute("target"))));
+          const homeLocation = page.location.href;
+          homeCategoryCards.find((button) => button.dataset.tripCategory === "Boat trips").click();
+          record("selecting a home category filters programs without leaving the page", page.location.href === homeLocation && doc.querySelectorAll("#product-grid .product-card--excursion").length === 4 && doc.querySelector("#product-grid").hidden === false);
+          doc.querySelector("[data-clear-trip-category]").click();
+          record("returns from filtered programs to categories on the same page", doc.querySelectorAll("#excursion-categories [data-trip-category]").length === 8 && doc.querySelector("#product-grid").hidden);
           record("shows date and guest fields only for excursion inquiries", !doc.querySelector("#date-field").hidden && doc.querySelector("#quantity-label").textContent === "Guests");
           record("provides inquiry options for all excursions", doc.querySelectorAll("#inquiry-item option").length === 57);
           record("switches the inquiry selector to excursions only", doc.querySelectorAll("#inquiry-item option").length === 57 && [...doc.querySelectorAll("#inquiry-item option")].slice(1).every((option) => option.textContent.endsWith("— Excursion")));
@@ -72,10 +77,10 @@
           const search = doc.querySelector("#catalog-search");
           search.value = "boat";
           search.dispatchEvent(new page.Event("input", { bubbles: true }));
-          record("home excursion search finds the matching category", doc.querySelectorAll("#excursion-categories a").length === 1 && doc.querySelector("#excursion-categories").textContent.includes("Boat trips"));
+          record("home excursion search finds the matching category", doc.querySelectorAll("#excursion-categories [data-trip-category]").length === 1 && doc.querySelector("#excursion-categories").textContent.includes("Boat trips"));
           search.value = "no matching listing";
           search.dispatchEvent(new page.Event("input", { bubbles: true }));
-          record("empty home category search shows no category links", doc.querySelectorAll("#excursion-categories a").length === 0);
+          record("empty home category search shows no category buttons", doc.querySelectorAll("#excursion-categories [data-trip-category]").length === 0);
 
           search.value = "";
           search.dispatchEvent(new page.Event("input", { bubbles: true }));
@@ -117,31 +122,13 @@
           });
           let categoryDoc = categoryFrame.contentDocument;
           record("separate excursion page shows all 56 trips, local previews and no fares or Drive links", categoryDoc.querySelectorAll("#excursion-grid .product-card").length === 56 && categoryDoc.querySelectorAll("#excursion-grid .product-photo img").length === 16 && categoryDoc.querySelectorAll("#excursion-grid .product-photo--placeholder").length === 40 && !/EGP|USD|EUR|drive\.google\.com/i.test(categoryDoc.querySelector("#excursion-grid").textContent));
-          record("all-trip page contains category buttons for the workbook categories", categoryDoc.querySelectorAll("#excursion-category-nav a[target='_blank']").length === 9 && ["Boat trips", "Sea & reef trips", "Desert"].every((category) => [...categoryDoc.querySelectorAll("#excursion-category-nav a")].some((link) => link.textContent.startsWith(category))));
-          await new Promise((resolve, reject) => {
-            const timeout = setTimeout(() => reject(new Error("Timed out loading the boat trips category")), 5000);
-            categoryFrame.onload = () => {
-              clearTimeout(timeout);
-              resolve();
-            };
-            categoryFrame.src = "../excursions.html?category=Boat%20trips";
-          });
-          categoryDoc = categoryFrame.contentDocument;
-          record("category page lists every trip in the chosen category with full-detail links", categoryDoc.querySelectorAll("#excursion-grid .product-card").length === 4 && [...categoryDoc.querySelectorAll("#excursion-grid .listing-detail-link")].every((link) => link.href.includes("trip.html?id=")));
-          record("category page offers all category buttons opening separate tabs", categoryDoc.querySelectorAll("#excursion-category-nav a[target='_blank']").length === 9 && categoryDoc.querySelector("#excursion-category-nav").textContent.includes("Sea & reef trips") && categoryDoc.querySelector("#excursion-category-nav a").rel.includes("noopener"));
-          const seaLink = [...categoryDoc.querySelectorAll("#excursion-category-nav a")].find((link) => link.textContent.startsWith("Sea & reef trips"));
-          const seaFrame = document.createElement("iframe");
-          seaFrame.hidden = true;
-          document.body.append(seaFrame);
-          await new Promise((resolve, reject) => {
-            const timeout = setTimeout(() => reject(new Error("Timed out loading the sea and reef category")), 5000);
-            seaFrame.onload = () => {
-              clearTimeout(timeout);
-              resolve();
-            };
-            seaFrame.src = `../${seaLink.getAttribute("href")}`;
-          });
-          record("category button opens the selected category route with its programs", seaFrame.contentDocument.querySelector("#category-title").textContent === "Sea & reef trips" && seaFrame.contentDocument.querySelectorAll("#excursion-grid .product-card").length === 29);
+          record("all-trip page contains in-page category buttons for the workbook categories", categoryDoc.querySelectorAll("#excursion-category-nav button[data-category]").length === 9 && ["Boat trips", "Sea & reef trips", "Desert"].every((category) => [...categoryDoc.querySelectorAll("#excursion-category-nav button")].some((button) => button.textContent.startsWith(category))));
+          const boatButton = categoryDoc.querySelector('#excursion-category-nav button[data-category="Boat trips"]');
+          boatButton.click();
+          record("category button filters the catalogue without navigating away", categoryDoc.querySelector("#category-title").textContent === "Boat trips" && categoryDoc.querySelectorAll("#excursion-grid .product-card").length === 4 && categoryDoc.querySelector('#excursion-category-nav button[data-category="Boat trips"]').getAttribute("aria-pressed") === "true");
+          record("filtered programs retain links to their full itineraries", [...categoryDoc.querySelectorAll("#excursion-grid .listing-detail-link")].every((link) => link.href.includes("trip.html?id=")));
+          categoryDoc.querySelector('#excursion-category-nav button[data-category="Sea & reef trips"]').click();
+          record("choosing another category updates the same catalogue to its programs", categoryDoc.querySelector("#category-title").textContent === "Sea & reef trips" && categoryDoc.querySelectorAll("#excursion-grid .product-card").length === 29);
 
           async function loadDetail(id) {
             return new Promise((resolve, reject) => {
@@ -156,7 +143,7 @@
           const firstTrip = excursionListings.find((listing) => listing.id === "trip-a11");
           const firstDetail = await loadDetail(firstTrip.id);
           record("excursion detail page renders the program and local photo without Drive links", !firstDetail.querySelector("#trip-detail").hidden && firstDetail.querySelector("#trip-name").textContent === firstTrip.name && firstDetail.querySelector("#trip-itinerary-list").children.length > 0 && !firstDetail.querySelector("#trip-cover").hidden && !firstDetail.querySelector("#trip-media-card") && !/drive\.google\.com/i.test(firstDetail.body.innerHTML));
-          record("trip detail back link returns to its category page", firstDetail.querySelector(".trip-back-link").href.includes(`category=${encodeURIComponent(firstTrip.category)}`));
+          record("trip detail back link returns to the matching category on the home page", firstDetail.querySelector(".trip-back-link").href.includes(`tripCategory=${encodeURIComponent(firstTrip.category)}`) && firstDetail.querySelector(".trip-back-link").href.includes("index.html?category=excursion"));
           const noMediaTrip = excursionListings.find((listing) => listing.id === "trip-a8");
           const noMediaDetail = await loadDetail(noMediaTrip.id);
           record("programs without supplied media show a clear placeholder and still render details", !noMediaDetail.querySelector("#trip-detail").hidden && !noMediaDetail.querySelector("#trip-cover-placeholder").hidden && noMediaDetail.querySelector("#trip-itinerary-list").children.length > 0);
@@ -189,6 +176,15 @@
           });
           const preselectedDoc = preselectedFrame.contentDocument;
           record("detail-page inquiry handoff selects the requested excursion", preselectedDoc.querySelector("#inquiry-item").value === "trip-a14" && preselectedDoc.querySelector('[data-filter="excursion"]').getAttribute("aria-pressed") === "true");
+          await new Promise((resolve, reject) => {
+            const timeout = setTimeout(() => reject(new Error("Timed out loading the selected category")), 5000);
+            preselectedFrame.onload = () => {
+              clearTimeout(timeout);
+              resolve();
+            };
+            preselectedFrame.src = "../index.html?category=excursion&tripCategory=Boat%20trips#discover";
+          });
+          record("direct category links land on the matching home-page programs", preselectedFrame.contentDocument.querySelector("#discover-title").textContent === "Boat trips" && preselectedFrame.contentDocument.querySelectorAll("#product-grid .product-card--excursion").length === 4);
 
           summary.textContent = `${results.children.length} checks passed.`;
         } catch (error) {

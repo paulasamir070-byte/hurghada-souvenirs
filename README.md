@@ -1,6 +1,6 @@
 # Red Sea Keepsakes by Paula Attalla
 
-A no-build static storefront for Egyptian-inspired souvenirs in Hurghada, with all 56 excursions available in category pages. Excursion category links open a separate tab, and each program has a fare-free detail page with itinerary and practical notes; selected local preview photos are included without external media links. Visitors send an inquiry through WhatsApp or email; there is no booking backend or online payment.
+A no-build static storefront for Egyptian-inspired souvenirs in Hurghada, with all 56 excursions browsable by category on the same page. Category buttons filter the programs in place, and each program has a fare-free detail page with itinerary and practical notes; selected local preview photos are included without external media links. Visitors send an inquiry through WhatsApp or email; there is no booking backend or online payment.
 
 ## Run locally
 
@@ -22,7 +22,7 @@ Open `http://localhost:8000/tests/smoke.html`. It checks the souvenir-first stor
 - `excursions.js` contains all 56 programs transcribed from the supplied 2026 English worksheet, including itinerary, schedule, transfer, guest/safety and cancellation notes. Fare data and Google Drive links are omitted. Each program opens `trip.html?id=<program-id>`. Some workbook schedule or policy details are unclear and must be reconfirmed with the supplier before booking.
 - The site title is **Red Sea Keepsakes by Paula Attalla**. Paula’s supplied logo appears as a compact brand mark in the header/footer; the large hero-logo panel has been removed so the first screen is about shopping.
 - Souvenir product photos are intentionally not displayed. Paula’s six reference images were used only to identify product types; add approved professional product photos when they are ready.
-- All excursion options are grouped under their workbook categories on the dedicated `excursions.html` catalogue. Category buttons open a separate tab containing programs for that category; trip cards link to individual detail pages. The public build includes locally hosted photos selected from Paula’s supplied trip-media folders; pages without a suitable preview show a neutral placeholder. Confirm that the supplier has authorized public use of the selected images before promoting them.
+- Excursion category buttons on the home page and dedicated `excursions.html` catalogue filter programs in place instead of opening new tabs. Trip cards link to individual detail pages. The public build includes locally hosted photos selected from Paula’s supplied trip-media folders; pages without a suitable preview show a neutral placeholder. Confirm that the supplier has authorized public use of the selected images before promoting them.
 - The shopping section uses decorative Egyptian hieroglyph symbols instead of the previous Arabic watermark. The symbols are ornamental, not a translation of the section heading.
 
 ## Research and accuracy

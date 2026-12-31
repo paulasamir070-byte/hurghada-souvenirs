@@ -85,6 +85,15 @@ let activeFilter = requestedTrip
   : requestedCategory === "excursion"
     ? "excursion"
     : "souvenir";
+let activeTripCategory = "";
+const tripCategoryOrder = ["Boat trips", "Sea & reef trips", "Desert", "Horse & camel rides", "Water parks", "Wellness", "Cultural day trips", "Attraction"];
+
+function getTripCategories() {
+  return [...new Set(listings
+    .filter((listing) => listing.category === "excursion")
+    .map((listing) => listing.tripCategory))]
+    .sort((left, right) => tripCategoryOrder.indexOf(left) - tripCategoryOrder.indexOf(right));
+}
 
 function renderCard(listing) {
   const categoryLabel = listing.category === "souvenir" ? "Souvenir" : "Excursion";
@@ -177,26 +186,20 @@ function renderCard(listing) {
 function renderListings() {
   const query = searchInput.value.trim().toLocaleLowerCase();
   const isExcursion = activeFilter === "excursion";
-  if (isExcursion) {
-    const categories = [...new Set(listings
-      .filter((listing) => listing.category === "excursion")
-      .map((listing) => listing.tripCategory))];
-    const preferredOrder = ["Boat trips", "Sea & reef trips", "Desert", "Horse & camel rides", "Water parks", "Wellness", "Cultural day trips", "Attraction"];
-    categories.sort((left, right) => preferredOrder.indexOf(left) - preferredOrder.indexOf(right));
-    const filteredCategories = categories.filter((category) => category.toLocaleLowerCase().includes(query));
+  if (isExcursion && !activeTripCategory) {
+    const filteredCategories = getTripCategories().filter((category) => category.toLocaleLowerCase().includes(query));
     excursionCategories.replaceChildren(...filteredCategories.map((category) => {
       const count = listings.filter((listing) => listing.category === "excursion" && listing.tripCategory === category).length;
-      const link = document.createElement("a");
-      link.className = "excursion-category-card";
-      link.href = `excursions.html?category=${encodeURIComponent(category)}`;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
+      const button = document.createElement("button");
+      button.className = "excursion-category-card";
+      button.type = "button";
+      button.dataset.tripCategory = category;
       const name = document.createElement("strong");
       name.textContent = category;
       const detail = document.createElement("span");
-      detail.textContent = `${count} ${count === 1 ? "program" : "programs"} · Open category`;
-      link.append(name, detail);
-      return link;
+      detail.textContent = `${count} ${count === 1 ? "program" : "programs"} · Browse here`;
+      button.append(name, detail);
+      return button;
     }));
     productGrid.hidden = true;
     excursionCategories.hidden = false;
@@ -208,7 +211,8 @@ function renderListings() {
   productGrid.hidden = false;
   excursionCategories.hidden = true;
   const filtered = listings.filter((listing) => {
-    const categoryMatches = listing.category === activeFilter;
+    const categoryMatches = listing.category === activeFilter
+      && (!isExcursion || listing.tripCategory === activeTripCategory);
     const searchMatches = `${listing.name} ${listing.detail} ${listing.tripCategory || ""} ${listing.meta}`.toLocaleLowerCase().includes(query);
     return categoryMatches && searchMatches;
   });
@@ -218,13 +222,25 @@ function renderListings() {
   } else {
     const emptyState = document.createElement("p");
     emptyState.className = "empty-state";
-    emptyState.textContent = activeFilter === "excursion"
+    emptyState.textContent = isExcursion
       ? "No excursion programs match that search. Try another word."
       : "No souvenir ideas match that search. Try another word.";
     productGrid.replaceChildren(emptyState);
   }
   stockIdeas.hidden = false;
-  catalogStatus.textContent = `${filtered.length} souvenir ${filtered.length === 1 ? "category" : "categories"} shown.`;
+  if (isExcursion) {
+    const backButton = document.createElement("button");
+    backButton.className = "excursion-category-back";
+    backButton.type = "button";
+    backButton.dataset.clearTripCategory = "";
+    backButton.textContent = "← All excursion categories";
+    excursionCategories.replaceChildren(backButton);
+    excursionCategories.hidden = false;
+    stockIdeas.hidden = true;
+    catalogStatus.textContent = `${filtered.length} ${filtered.length === 1 ? "program" : "programs"} in ${activeTripCategory}.`;
+  } else {
+    catalogStatus.textContent = `${filtered.length} souvenir ${filtered.length === 1 ? "category" : "categories"} shown.`;
+  }
 }
 
 function populateSelect() {
@@ -292,11 +308,12 @@ filterButtons.forEach((button) => {
 
 function setCategory(category) {
   if (category !== "souvenir" && category !== "excursion") return;
-  if (category !== activeFilter) {
+  if (category !== activeFilter || category !== "excursion") {
     dateInput.value = "";
     quantityInput.value = "1";
   }
   activeFilter = category;
+  activeTripCategory = "";
   filterButtons.forEach((button) => {
     const selected = button.dataset.filter === category;
     button.classList.toggle("is-active", selected);
@@ -307,7 +324,7 @@ function setCategory(category) {
     : "Explore Hurghada<br><em>your way.</em>";
   catalogIntro.textContent = category === "souvenir"
     ? "Papyrus in a full size range, linen tote bags and pouches, keychains, and pharaonic drinkware. Ask Paula to confirm designs, stock and prices."
-    : "Choose a trip category to browse programs and open the full itinerary on a separate page.";
+    : "Choose a trip category to browse programs here. Open any trip for its full itinerary.";
   searchInput.placeholder = category === "souvenir" ? "Search souvenirs or trip ideas..." : "Search excursion categories...";
   dateField.hidden = category !== "excursion";
   quantityLabel.textContent = category === "souvenir" ? "Quantity" : "Guests";
@@ -317,6 +334,26 @@ function setCategory(category) {
 
 document.querySelectorAll('[data-show-category="souvenir"]').forEach((link) => {
   link.addEventListener("click", () => setCategory(link.dataset.showCategory));
+});
+
+document.querySelectorAll('[data-show-category="excursion"]').forEach((link) => {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    setCategory("excursion");
+    discover.scrollIntoView({ behavior: "smooth" });
+  });
+});
+
+excursionCategories.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-trip-category], [data-clear-trip-category]");
+  if (!button) return;
+  activeTripCategory = button.dataset.tripCategory || "";
+  catalogTitle.textContent = activeTripCategory || "Explore Hurghada";
+  searchInput.placeholder = activeTripCategory
+    ? `Search ${activeTripCategory.toLocaleLowerCase()}...`
+    : "Search excursion categories...";
+  renderListings();
+  productGrid.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
 searchInput.addEventListener("input", renderListings);
@@ -359,5 +396,14 @@ copyButton.addEventListener("click", async () => {
 
 setCategory(activeFilter);
 if (requestedTrip) itemSelect.value = requestedTrip.id;
+const requestedTripCategory = pageParams.get("tripCategory");
+if (!requestedTrip && getTripCategories().includes(requestedTripCategory)) {
+  activeFilter = "excursion";
+  activeTripCategory = requestedTripCategory;
+  catalogTitle.textContent = activeTripCategory;
+  searchInput.placeholder = `Search ${activeTripCategory.toLocaleLowerCase()}...`;
+  populateSelect();
+  renderListings();
+}
 renderListings();
 configureContactLinks();

@@ -91,8 +91,10 @@ h1, h2, h3, p { margin-top: 0; }
 .product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 27px 19px; }
 #product-grid[hidden], .excursion-categories[hidden] { display: none; }
 .excursion-categories { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.excursion-category-card { display: flex; min-height: 124px; flex-direction: column; justify-content: space-between; gap: 20px; padding: 19px; border: 1px solid #d7d4c6; border-top: 3px solid var(--sea); background: #fffaf1; box-shadow: 0 8px 24px #38231a0a; transition: transform .18s ease, border-color .18s ease; }
+.excursion-category-card { display: flex; min-height: 124px; flex-direction: column; justify-content: space-between; gap: 20px; padding: 19px; border: 1px solid #d7d4c6; border-top: 3px solid var(--sea); background: #fffaf1; color: inherit; box-shadow: 0 8px 24px #38231a0a; font: inherit; text-align: left; cursor: pointer; transition: transform .18s ease, border-color .18s ease; }
 .excursion-category-card:hover { transform: translateY(-3px); border-color: var(--gold); }
+.excursion-category-back { grid-column: 1 / -1; justify-self: start; padding: 8px 0; border: 0; border-bottom: 1px solid #b5b5a7; background: transparent; color: var(--deep-sea); font: inherit; font-size: 9px; font-weight: 700; cursor: pointer; }
+.excursion-category-back:hover { border-color: var(--coral); color: var(--coral); }
 .excursion-category-card strong { font-family: var(--serif); font-size: 19px; font-weight: 600; }
 .excursion-category-card span { color: var(--muted); font-size: 9px; }
 .product-card { min-width: 0; overflow: hidden; border: 1px solid #e4d7c3; background: #fffaf1; box-shadow: 0 8px 24px #38231a0a; animation: appear .35s ease both; }
@@ -229,7 +231,7 @@ h1, h2, h3, p { margin-top: 0; }
 .excursions-catalog__top .eyebrow { margin-bottom: 8px; }
 .excursions-catalog__top h2 { margin: 0; font-family: var(--serif); font-size: clamp(30px, 3.5vw, 43px); font-weight: 500; }
 .excursion-category-nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 18px 0 24px; }
-.excursion-category-button { display: inline-flex; min-height: 37px; align-items: center; padding: 0 12px; border: 1px solid #d6c9b2; background: #fffaf1; color: var(--deep-sea); font-size: 9px; font-weight: 700; transition: border-color .18s ease, background .18s ease; }
+.excursion-category-button { display: inline-flex; min-height: 37px; align-items: center; padding: 0 12px; border: 1px solid #d6c9b2; background: #fffaf1; color: var(--deep-sea); font: inherit; font-size: 9px; font-weight: 700; cursor: pointer; transition: border-color .18s ease, background .18s ease; }
 .excursion-category-button:hover, .excursion-category-button.is-active { border-color: var(--sea); background: #e5ece5; }
 .excursions-count { margin: 0 0 15px; color: var(--muted); font-size: 9px; }
 .excursions-catalog .sample-disclaimer { margin-top: 34px; }
